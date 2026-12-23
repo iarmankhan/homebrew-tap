@@ -1,0 +1,19 @@
+name: Install and test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f
+      - name: Install public formula and exercise the binary
+        run: |
+          brew install iarmankhan/tap/bhead
+          bhead --version
+          brew test iarmankhan/tap/bhead
