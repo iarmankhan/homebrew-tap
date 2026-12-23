@@ -19,7 +19,7 @@ sweep scan "$PWD"
 
 [Sweep](https://github.com/iarmankhan/sweep) is available on Apple silicon (macOS 15+) and Linux x86-64/ARM64. Scans are read-only. Quarantine requires explicit confirmation with `--apply`. Review the project's safety notes first.
 
-On Linux x86-64/ARM64, install [Loglens](https://github.com/iarmankhan/loglens) for grouping CI diagnostics and [Portwho](https://github.com/iarmankhan/portwho) for inspecting TCP listeners by Git worktree.
+On Apple silicon (macOS 15+) or Linux x86-64/ARM64, install [Loglens](https://github.com/iarmankhan/loglens) for grouping CI diagnostics and [Portwho](https://github.com/iarmankhan/portwho) for inspecting TCP listeners by Git worktree.
 
 ```sh
 brew install iarmankhan/tap/loglens iarmankhan/tap/portwho

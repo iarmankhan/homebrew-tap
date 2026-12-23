@@ -4,7 +4,12 @@ class Loglens < Formula
   version "0.1.0"
   license "MIT"
 
-  depends_on :linux
+  on_macos do
+    depends_on arch: :arm64
+    depends_on macos: :sequoia
+    url "https://github.com/iarmankhan/loglens/releases/download/v#{version}/loglens-#{version}-macos-arm64.tar.gz"
+    sha256 "c5cd35f02ca7cc7d4cbf48aac0f29cdc042dcda7c341911033d6238639301d8c"
+  end
 
   on_linux do
     on_arm do

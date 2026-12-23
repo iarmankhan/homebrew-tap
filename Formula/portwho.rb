@@ -4,7 +4,12 @@ class Portwho < Formula
   version "0.1.0"
   license "MIT"
 
-  depends_on :linux
+  on_macos do
+    depends_on arch: :arm64
+    depends_on macos: :sequoia
+    url "https://github.com/iarmankhan/portwho/releases/download/v#{version}/portwho-#{version}-macos-arm64.tar.gz"
+    sha256 "76ad3c040fbd8f403972b65cb0e1e46000dd876fcdb2ace8a257461979887c43"
+  end
 
   on_linux do
     on_arm do
