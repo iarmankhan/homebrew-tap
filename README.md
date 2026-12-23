@@ -19,6 +19,13 @@ sweep scan "$PWD"
 
 [Sweep](https://github.com/iarmankhan/sweep) is available on Apple silicon (macOS 15+) and Linux x86-64/ARM64. Scans are read-only. Quarantine requires explicit confirmation with `--apply`. Review the project's safety notes first.
 
+For a fresh development install, build Sweep from main with the pinned Blood compiler. The HEAD formula keeps its optional Mole-compatible aliases outside PATH. Some cleanup commands can move or permanently remove files. Start with a preview and read the [compatibility guide](https://github.com/iarmankhan/sweep/blob/main/docs/compatibility.md).
+
+```sh
+brew install --HEAD iarmankhan/tap/sweep
+"$(brew --prefix iarmankhan/tap/sweep)/libexec/compat/mo" purge -n
+```
+
 On Apple silicon (macOS 15+) or Linux x86-64/ARM64, install [Loglens](https://github.com/iarmankhan/loglens) for grouping CI diagnostics and [Portwho](https://github.com/iarmankhan/portwho) for inspecting TCP listeners by Git worktree.
 
 ```sh
