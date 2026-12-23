@@ -1,0 +1,71 @@
+name: Verify Apple silicon sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/native.yml]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      BLOOD_CPU: generic
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: iarmankhan/portwho
+          ref: c4ef5a0329c7a16c97f74442a9c85b5327548fee
+          persist-credentials: false
+          path: portwho
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: iarmankhan/loglens
+          ref: 4ca50db309e5001bbcab209e619c91dc2d476c86
+          persist-credentials: false
+          path: loglens
+      - name: Install Blood 0.0.19
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/anomalyco/blood/2d107f137191b2c89b36998034017627a48fbf34/tools/install/install.sh -o "$RUNNER_TEMP/install.sh"
+          echo "2e2c0e901fda87443130bc45e69678974c581a466e645b441b3dc0d0dfe44ab8  $RUNNER_TEMP/install.sh" | shasum -a 256 -c -
+          sh "$RUNNER_TEMP/install.sh" --version 0.0.19
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Verify Loglens and build a native archive
+        working-directory: loglens
+        run: |
+          test "$(uname -m)" = arm64
+          blood check
+          blood lint
+          blood test
+          blood build --release -o loglens
+          python3 verify.py
+          python3 benchmark.py
+          codesign --verify ./loglens
+          name="loglens-$(./loglens --version | awk '{print $2}')-macos-arm64"
+          mkdir "$name"
+          cp loglens LICENSE README.md "$name/"
+          cp "$HOME/.blood/default/LICENSE" "$name/BLOOD-LICENSE"
+          cp "$HOME/.blood/default/"{THIRD-PARTY-NOTICES.md,UNICODE-LICENSE.txt} "$name/"
+          COPYFILE_DISABLE=1 tar -czf "$name.tar.gz" "$name"
+          shasum -a 256 "$name.tar.gz" > "$name.sha256"
+      - name: Verify Portwho and build a native archive
+        working-directory: portwho
+        run: |
+          blood check
+          blood lint
+          blood test
+          blood build --release -o portwho
+          python3 scripts/verify.py
+          python3 scripts/benchmark.py > timings.csv
+          scripts/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: macos-arm64
+          path: |
+            */*.tar.gz
+            */*.sha256
+            */samples.csv
+            */timings.csv
+          if-no-files-found: error

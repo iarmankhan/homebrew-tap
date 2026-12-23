@@ -1,5 +1,8 @@
 name: Install and test
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: [.github/workflows/native.yml, "**.md"]
 permissions:
   contents: read
 jobs:
