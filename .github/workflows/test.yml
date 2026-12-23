@@ -14,6 +14,10 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f
       - name: Install public formula and exercise the binary
         run: |
-          brew install iarmankhan/tap/bhead
-          bhead --version
-          brew test iarmankhan/tap/bhead
+          tools=(bhead sweep)
+          if [[ "$RUNNER_OS" == Linux ]]; then tools+=(loglens portwho); fi
+          for tool in "${tools[@]}"; do
+            brew install "iarmankhan/tap/$tool"
+            "$tool" --version
+            brew test "iarmankhan/tap/$tool"
+          done
